@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Risk Assessment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fa-solid fa-leaf"></i>
+                <span>Mental Health Checker</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/" class="active">Home</a></li>
+                <li><a href="#">About</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container fade-in">
+        <header>
+            <h1>Mental Wellness Assessment</h1>
+            <p class="subtitle">A safe, guided check-in to help you understand your current wellbeing.</p>
+        </header>
+
+        <div class="disclaimer">
+            <i class="fa-solid fa-info-circle"></i>
+            <div>
+                <strong>Gentle Reminder:</strong> This tool is not a medical diagnosis system. It provides an estimation
+                to help you reflect on your feelings. Your privacy is respected and data is not stored.
+            </div>
+        </div>
+
+        <div class="progress-wrap">
+            <div class="progress-text">Assessment Progress</div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+
+        <form id="assessment-form" action="/predict" method="POST" enctype="multipart/form-data">
+
+            <input type="hidden" name="user_id" id="user_id" value="">
+
+            <div class="question-group slide-up">
+                <label><i class="fa-solid fa-cloud-bolt icon-q"></i> 1. How often have you felt overwhelmed by daily
+                    stress recently?</label>
+                <div class="options">
+                    <label class="radio-option"><input type="radio" name="stress_level" value="0"> <span
+                            class="radio-label">Never</span></label>
+                    <label class="radio-option"><input type="radio" name="stress_level" value="1"> <span
+                            class="radio-label">Sometimes</span></label>
+                    <label class="radio-option"><input type="radio" name="stress_level" value="2"> <span
+                            class="radio-label">Often</span></label>
+                    <label class="radio-option"><input type="radio" name="stress_level" value="3"> <span
+                            class="radio-label">Always</span></label>
+                </div>
+            </div>
+
+            <div class="question-group slide-up">
+                <label><i class="fa-solid fa-bed icon-q"></i> 2. How often do you experience disturbed or poor quality
+                    sleep?</label>
+                <div class="options">
+                    <label class="radio-option"><input type="radio" name="sleep_quality" value="0"> <span
+                            class="radio-label">Never</span></label>
+                    <label class="radio-option"><input type="radio" name="sleep_quality" value="1"> <span
+                            class="radio-label">Sometimes</span></label>
+                    <label class="radio-option"><input type="radio" name="sleep_quality" value="2"> <span
+                            class="radio-label">Often</span></label>
+                    <label class="radio-option"><input type="radio" name="sleep_quality" value="3"> <span
+                            class="radio-label">Always</span></label>
+                </div>
+            </div>
+
+            <div class="question-group slide-up">
+                <label><i class="fa-solid fa-heart-pulse icon-q"></i> 3. How often do you feel anxious, nervous, or on
+                    edge?</label>
+                <div class="options">
+                    <label class="radio-option"><input type="radio" name="anxiety_level" value="0"> <span
+                            class="radio-label">Never</span></label>
+                    <label class="radio-option"><input type="radio" name="anxiety_level" value="1"> <span
+                            class="radio-label">Sometimes</span></label>
+                    <label class="radio-option"><input type="radio" name="anxiety_level" value="2"> <span
+                            class="radio-label">Often</span></label>
+                    <label class="radio-option"><input type="radio" name="anxiety_level" value="3"> <span
+                            class="radio-label">Always</span></label>
+                </div>
+            </div>
+
+            <div class="question-group slide-up">
+                <label><i class="fa-solid fa-water icon-q"></i> 4. How often do you experience sudden or significant
+                    mood shifts?</label>
+                <div class="options">
+                    <label class="radio-option"><input type="radio" name="mood_fluctuations" value="0"> <span
+                            class="radio-label">Never</span></label>
+                    <label class="radio-option"><input type="radio" name="mood_fluctuations" value="1"> <span
+                            class="radio-label">Sometimes</span></label>
+                    <label class="radio-option"><input type="radio" name="mood_fluctuations" value="2"> <span
+                            class="radio-label">Often</span></label>
+                    <label class="radio-option"><input type="radio" name="mood_fluctuations" value="3"> <span
+                            class="radio-label">Always</span></label>
+                </div>
+            </div>
+
+            <div class="question-group slide-up">
+                <label><i class="fa-solid fa-users icon-q"></i> 5. How often do you feel the need to isolate yourself
+                    from others?</label>
+                <div class="options">
+                    <label class="radio-option"><input type="radio" name="social_interaction" value="0"> <span
+                            class="radio-label">Never</span></label>
+                    <label class="radio-option"><input type="radio" name="social_interaction" value="1"> <span
+                            class="radio-label">Sometimes</span></label>
+                    <label class="radio-option"><input type="radio" name="social_interaction" value="2"> <span
+                            class="radio-label">Often</span></label>
+                    <label class="radio-option"><input type="radio" name="social_interaction" value="3"> <span
+                            class="radio-label">Always</span></label>
+                </div>
+            </div>
+
+            <div class="question-group slide-up">
+                <label><i class="fa-solid fa-battery-quarter icon-q"></i> 6. How often do you feel physically or
+                    mentally exhausted without a clear reason?</label>
+                <div class="options">
+                    <label class="radio-option"><input type="radio" name="energy_level" value="0"> <span
+                            class="radio-label">Never</span></label>
+                    <label class="radio-option"><input type="radio" name="energy_level" value="1"> <span
+                            class="radio-label">Sometimes</span></label>
+                    <label class="radio-option"><input type="radio" name="energy_level" value="2"> <span
+                            class="radio-label">Often</span></label>
+                    <label class="radio-option"><input type="radio" name="energy_level" value="3"> <span
+                            class="radio-label">Always</span></label>
+                </div>
+            </div>
+
+            <div class="question-group slide-up">
+                <label><i class="fa-solid fa-utensils icon-q"></i> 7. How often have you noticed uncharacteristic
+                    changes in your appetite?</label>
+                <div class="options">
+                    <label class="radio-option"><input type="radio" name="appetite_changes" value="0"> <span
+                            class="radio-label">Never</span></label>
+                    <label class="radio-option"><input type="radio" name="appetite_changes" value="1"> <span
+                            class="radio-label">Sometimes</span></label>
+                    <label class="radio-option"><input type="radio" name="appetite_changes" value="2"> <span
+                            class="radio-label">Often</span></label>
+                    <label class="radio-option"><input type="radio" name="appetite_changes" value="3"> <span
+                            class="radio-label">Always</span></label>
+                </div>
+            </div>
+
+            <div class="question-group slide-up">
+                <label><i class="fa-solid fa-brain icon-q"></i> 8. How often do you struggle to maintain focus or
+                    concentration?</label>
+                <div class="options">
+                    <label class="radio-option"><input type="radio" name="focus_concentration" value="0"> <span
+                            class="radio-label">Never</span></label>
+                    <label class="radio-option"><input type="radio" name="focus_concentration" value="1"> <span
+                            class="radio-label">Sometimes</span></label>
+                    <label class="radio-option"><input type="radio" name="focus_concentration" value="2"> <span
+                            class="radio-label">Often</span></label>
+                    <label class="radio-option"><input type="radio" name="focus_concentration" value="3"> <span
+                            class="radio-label">Always</span></label>
+                </div>
+            </div>
+
+            <div class="question-group slide-up">
+                <label><i class="fa-solid fa-wind icon-q"></i> 9. How often do you feel a sense of hopelessness or
+                    excessive worry?</label>
+                <div class="options">
+                    <label class="radio-option"><input type="radio" name="feeling_overwhelmed" value="0"> <span
+                            class="radio-label">Never</span></label>
+                    <label class="radio-option"><input type="radio" name="feeling_overwhelmed" value="1"> <span
+                            class="radio-label">Sometimes</span></label>
+                    <label class="radio-option"><input type="radio" name="feeling_overwhelmed" value="2"> <span
+                            class="radio-label">Often</span></label>
+                    <label class="radio-option"><input type="radio" name="feeling_overwhelmed" value="3"> <span
+                            class="radio-label">Always</span></label>
+                </div>
+            </div>
+
+            <div class="question-group slide-up">
+                <label><i class="fa-solid fa-stethoscope icon-q"></i> 10. How often do you experience unexplained
+                    physical symptoms (e.g., headaches, tension)?</label>
+                <div class="options">
+                    <label class="radio-option"><input type="radio" name="physical_health" value="0"> <span
+                            class="radio-label">Never</span></label>
+                    <label class="radio-option"><input type="radio" name="physical_health" value="1"> <span
+                            class="radio-label">Sometimes</span></label>
+                    <label class="radio-option"><input type="radio" name="physical_health" value="2"> <span
+                            class="radio-label">Often</span></label>
+                    <label class="radio-option"><input type="radio" name="physical_health" value="3"> <span
+                            class="radio-label">Always</span></label>
+                </div>
+            </div>
+
+            <div class="question-group slide-up">
+                <label><i class="fa-solid fa-book-open icon-q"></i> 11. Optional: Journal your thoughts (Text Analysis Modality)</label>
+                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Share how you are feeling in a few sentences. Our AI will analyze the sentiment.</p>
+                <textarea name="journal_text" rows="4" style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit;" placeholder="I've been feeling..."></textarea>
+            </div>
+
+            <div class="question-group slide-up">
+                <label><i class="fa-solid fa-microphone icon-q"></i> 12. Optional: Voice Upload (Audio Analysis Modality)</label>
+                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Upload a short voice note describing your week. Used for passive stress marker detection.</p>
+                <input type="file" name="audio_file" accept="audio/*" style="width: 100%; padding: 0.5rem;">
+            </div>
+
+            <button type="submit" class="btn-main">Analyze Mental Health <i class="fa-solid fa-arrow-right"
+                    style="margin-left: 8px;"></i></button>
+        </form>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>

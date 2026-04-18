@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multimodal Assessment Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+        .dash-card {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+            border: 1px solid #e2e8f0;
+        }
+        .modality-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .modality-score:last-child {
+            border-bottom: none;
+        }
+        .trend-alert {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fa-solid fa-brain"></i>
+                <span>Multimodal Health System</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container result-card fade-in" style="max-width: 900px;">
+        <header>
+            <h1>Your Health Dashboard</h1>
+            <p class="subtitle">AI-Driven Multimodal Analysis & Explainable Insights</p>
+        </header>
+
+        {% if risk_level == "Error" %}
+            <div class="risk-badge risk-high slide-up">
+                <i class="fa-solid fa-circle-exclamation"></i> ERROR
+            </div>
+            <p class="explanation">{{ explanation }}</p>
+            <div class="suggestion">{{ suggestion }}</div>
+        {% else %}
+            
+            <div class="risk-badge risk-{{ risk_level|lower }} slide-up">
+                {% if risk_level == "Normal" %}
+                    <i class="fa-solid fa-shield-heart"></i> Normal Range
+                {% elif risk_level == "Warning" %}
+                    <i class="fa-solid fa-triangle-exclamation"></i> Warning Elevated
+                {% else %}
+                    <i class="fa-solid fa-briefcase-medical"></i> Critical Risk
+                {% endif %}
+            </div>
+            
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid slide-up" style="animation-delay: 0.2s;">
+                
+                <div class="dash-card">
+                    <h3 style="margin-bottom: 1rem;"><i class="fa-solid fa-layer-group text-primary"></i> Modality Breakdown</h3>
+                    <div class="modality-score">
+                        <span><i class="fa-solid fa-clipboard-question"></i> Survey Output</span>
+                        <strong>{{ components.survey }} / 100</strong>
+                    </div>
+                    <div class="modality-score">
+                        <span><i class="fa-solid fa-file-lines"></i> Text Sentiment (Journal)</span>
+                        <strong>{{ components.text }} / 100</strong>
+                    </div>
+                    <div class="modality-score">
+                        <span><i class="fa-solid fa-waveform-lines"></i> Audio Markers (Voice)</span>
+                        <strong>{{ components.audio }} / 100</strong>
+                    </div>
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 2px dashed #cbd5e1; display:flex; justify-content:space-between;">
+                        <span><strong>Aggregate Fusion Score</strong></span>
+                        <strong style="color: var(--primary);">{{ probability }} / 100</strong>
+                    </div>
+                </div>
+
+                <div class="dash-card">
+                    <h3 style="margin-bottom: 1rem;"><i class="fa-solid fa-chart-line text-primary"></i> Behavioral Trend</h3>
+                    <div class="trend-alert">
+                        {{ behavior_trend }}
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <canvas id="historyChart" height="150"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explainable AI Section -->
+            {% if has_xai %}
+            <div class="tips-section slide-up" style="animation-delay: 0.3s; text-align: center;">
+                <h3><i class="fa-solid fa-wand-magic-sparkles icon-accent" style="font-size: 1.25rem;"></i> Explainable AI (XAI)</h3>
+                <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1rem;">This SHAP plot reveals exactly which survey inputs drove your risk score up or down.</p>
+                <img src="{{ url_for('static', filename=shap_plot) }}" alt="SHAP Plot" style="width: 100%; max-width: 700px; border-radius: 8px; border: 1px solid #e2e8f0; margin: 0 auto; display: block;">
+            </div>
+            {% endif %}
+
+            <!-- Personalized Recommendations -->
+            <h2 style="margin-top: 3rem; margin-bottom: 1.5rem;" class="slide-up">AI-Curated Interventions</h2>
+
+            {% if section_title and tips %}
+            <div class="tips-section slide-up">
+                <h3><i class="fa-solid fa-clipboard-list icon-accent" style="font-size: 1.25rem;"></i> Baseline Recommendations</h3>
+                <ul class="tips-list">
+                    {% for tip in tips %}
+                        <li><i class="fa-solid fa-check icon-bullet"></i> {{ tip }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if meditation_routines %}
+            <div class="tips-section slide-up">
+                <h3><i class="fa-solid fa-leaf icon-accent" style="font-size: 1.25rem;"></i> Meditation Routines</h3>
+                <ul class="tips-list">
+                    {% for routine in meditation_routines %}
+                        <li><i class="fa-solid fa-om icon-bullet"></i> {{ routine }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if sleep_improvements %}
+            <div class="tips-section slide-up">
+                <h3><i class="fa-solid fa-moon icon-accent" style="font-size: 1.25rem;"></i> Sleep Strategies</h3>
+                <ul class="tips-list">
+                    {% for improvement in sleep_improvements %}
+                        <li><i class="fa-solid fa-bed icon-bullet"></i> {{ improvement }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if professional_help_suggestions %}
+            <div class="tips-section slide-up">
+                <h3><i class="fa-solid fa-user-doctor icon-accent" style="font-size: 1.25rem;"></i> Professional Support</h3>
+                <ul class="tips-list">
+                    {% for suggestion in professional_help_suggestions %}
+                        <li><i class="fa-solid fa-phone icon-bullet"></i> {{ suggestion }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+        {% endif %}
+
+        <div class="disclaimer mt-2">
+            <i class="fa-solid fa-info-circle"></i>
+            <div>
+                <strong>Ethical AI Disclosure:</strong> This Multimodal system leverages machine learning for exploratory analysis and is <b>not a medical diagnosis tool</b>. All data points are processed privately.
+            </div>
+        </div>
+
+        <div class="action-buttons slide-up">
+            <a href="/" class="btn-main"><i class="fa-solid fa-arrow-rotate-left" style="margin-right: 8px;"></i> New Assessment</a>
+        </div>
+        
+    </div>
+
+    <!-- Script to fetch history and populate chart -->
+    <script>
+        const userId = "{{ user_id }}";
+        if (userId) {
+            fetch(`/history/${userId}`)
+                .then(response => response.json())
+                .then(data => {
+                    const ctx = document.getElementById('historyChart');
+                    if(ctx && data.dates && data.dates.length > 0) {
+                        new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: data.dates.map(d => new Date(d).toLocaleDateString()),
+                                datasets: [{
+                                    label: 'Risk Trend',
+                                    data: data.scores,
+                                    borderColor: '#4f46e5',
+                                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                                    tension: 0.3,
+                                    fill: true
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                plugins: { legend: { display: false } },
+                                scales: {
+                                    y: { beginAtZero: true, max: 100 }
+                                }
+                            }
+                        });
+                    }
+                });
+        }
+    </script>
+</body>
+</html>
